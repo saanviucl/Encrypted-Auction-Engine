@@ -1,0 +1,8 @@
+FROM python:3.11-slim
+WORKDIR /app
+COPY infra/requirements_risk.txt /app/requirements.txt
+RUN apt-get update && apt-get install -y build-essential && rm -rf /var/lib/apt/lists/* \ 
+ && pip install --no-cache-dir -r requirements.txt
+COPY risk_service /app/risk_service
+EXPOSE 8010
+CMD ["uvicorn", "risk_service.risk_service:app", "--host", "0.0.0.0", "--port", "8010"]

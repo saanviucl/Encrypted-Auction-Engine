@@ -1,0 +1,38 @@
+version: "3.9"
+services:
+  risk:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.risk
+    ports: ["8010:8010"]
+    restart: unless-stopped
+
+  auditor:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.auditor
+    ports: ["8020:8020"]
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.api
+    environment:
+      - RISK_URL=http://risk:8010
+      - PRO_MODE=tee
+      - AUDITOR_URL=http://auditor:8020
+    ports: ["8000:8000"]
+    depends_on: [risk, auditor]
+    restart: unless-stopped
+
+  ui:
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.ui
+    environment:
+      - API_URL=http://api:8000
+      - RISK_URL=http://risk:8010
+    ports: ["8501:8501"]
+    depends_on: [api]
+    restart: unless-stopped

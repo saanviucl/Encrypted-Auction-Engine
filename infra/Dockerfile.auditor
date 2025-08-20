@@ -1,0 +1,7 @@
+FROM python:3.11-slim
+WORKDIR /app
+RUN pip install --no-cache-dir fastapi==0.115.0 uvicorn[standard]==0.30.6 phe==1.5.0 pydantic==1.10.15
+COPY auditor_secure /app/auditor_secure
+EXPOSE 8020
+ENV KEY_FILE=/app/paillier_key.json
+CMD ["uvicorn", "auditor_secure.service:app", "--host", "0.0.0.0", "--port", "8020"]
